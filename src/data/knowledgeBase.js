@@ -242,5 +242,49 @@ export const KNOWLEDGE_BASE = [
       { text: 'Uso de ferramentas não homologadas', value: 0, risk: 'Crítico', task: 'Adequar à Resolução CFM nº 2.314' },
       { text: 'Plataforma em conformidade com CFM/SBIS', value: 1, risk: 'Baixo', task: null }
     ]
+  },
+  {
+    id: 'rn623_digital_channels',
+    category: 'ANS RN 623',
+    categoryIcon: Globe,
+    question: 'A clínica possui canais digitais seguros com rastreabilidade de solicitações dos beneficiários?',
+    frameworks: ['ANS_518'],
+    weight: 13,
+    canAutomate: false,
+    tutorial: `
+### Canais Digitais — RN 623/2024
+A Resolução Normativa 623/2024 da ANS está vigente desde **01/07/2025** e exige:
+1. **Canal digital seguro:** Disponibilize ao menos um canal digital (app, portal ou e-mail dedicado) para recebimento de solicitações dos beneficiários.
+2. **Protocolo único rastreável:** Cada solicitação deve gerar um número de protocolo único, enviado automaticamente ao beneficiário no ato do registro.
+3. **Prazo de resposta:** Todas as solicitações devem ser respondidas em até **5 dias úteis**.
+4. **Histórico:** Mantenha registro das interações por no mínimo 2 anos.
+5. **Evidência:** Documente o fluxo de atendimento digital e treine a equipe para operar o sistema.
+    `,
+    options: [
+      { text: 'Não possui sistema de protocolo digital rastreável', value: 0, risk: 'Alto', task: 'Implementar canal digital conforme RN 623/2024' },
+      { text: 'Canal digital com protocolo único ativo e dentro do prazo', value: 1, risk: 'Baixo', task: null }
+    ]
+  },
+  {
+    id: 'dpo_encarregado',
+    category: 'LGPD',
+    categoryIcon: Lock,
+    question: 'A clínica possui Encarregado de Dados (DPO) nomeado e canal de contato divulgado aos pacientes?',
+    frameworks: ['LGPD'],
+    weight: 11,
+    canAutomate: false,
+    tutorial: `
+### Encarregado de Dados (DPO) — LGPD Art. 41
+A Lei Geral de Proteção de Dados (Lei 13.709/2018), Art. 41, exige que controladores de dados pessoais sensíveis — como clínicas médicas — nomeiem formalmente um Encarregado de Dados.
+1. **Nomeação formal:** Documente a nomeação por escrito (contrato, portaria interna ou ata de reunião).
+2. **Publicação do contato:** Divulgue o nome e e-mail do DPO no site da clínica, na política de privacidade e em contratos com pacientes.
+3. **Canal de atendimento:** Crie um e-mail dedicado (ex.: privacidade@clinica.com.br) para solicitações de titulares (acesso, correção, exclusão de dados).
+4. **Função na saúde:** O DPO é o ponto de contato com a ANPD e deve orientar colaboradores sobre o tratamento de dados sensíveis de saúde.
+5. **Relatório:** Mantenha registro das solicitações recebidas e das respostas enviadas.
+    `,
+    options: [
+      { text: 'Sem DPO nomeado ou canal de contato divulgado', value: 0, risk: 'Alto', task: 'Nomear Encarregado de Dados conforme LGPD Art. 41' },
+      { text: 'DPO nomeado com canal público e registros de solicitações', value: 1, risk: 'Baixo', task: null }
+    ]
   }
 ];

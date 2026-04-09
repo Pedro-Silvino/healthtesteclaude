@@ -1,12 +1,39 @@
 import { useMemo } from 'react';
 import { KNOWLEDGE_BASE } from '../data/knowledgeBase';
 
-export const useCompliance = (answers, selectedLensIds = []) => {
+/**
+ * FUNÇÃO PURA: Pode ser chamada em qualquer lugar, incluindo dentro do handleRegister.
+ * Isso resolve o erro "Invalid Hook Call" visto no console.
+ */
+export const calculateComplianceScore = (answers) => {
+  if (!answers) return 0;
   
-  const calculation = useMemo(() => {
-    // 1. Definição do Escopo
-    // Se selectedLensIds for 'ALL' ou vazio, usa tudo. 
-    // Senão, filtra perguntas que pertencem a Pelo Menos Uma das lentes escolhidas.
+  let totalWeight = 0;
+  let achievedWeight = 0;
+
+  KNOWLEDGE_BASE.forEach(q => {
+    totalWeight += q.weight;
+    const ans = answers[q.id];
+    if (!ans) return; 
+
+    // Se o valor for 1 (conforme), ganha o peso total da questão
+    if (ans.value === 1) {
+      achievedWeight += q.weight;
+    } else {
+      // Se for parcial ou zero, ganha proporcionalmente ao valor da resposta
+      achievedWeight += q.weight * (ans.value || 0);
+    }
+  });
+
+  return totalWeight > 0 ? Math.round((achievedWeight / totalWeight) * 100) : 0;
+};
+
+/**
+ * HOOK: Para uso exclusivo dentro de Componentes Funcionais (como o Dashboard).
+ */
+export const useCompliance = (answers, selectedLensIds = []) => {
+  return useMemo(() => {
+    // 1. Definição do Escopo (Filtro por Framework ou Lente escolhida)
     let questionsToEvaluate = KNOWLEDGE_BASE;
 
     if (Array.isArray(selectedLensIds) && selectedLensIds.length > 0 && !selectedLensIds.includes('ALL')) {
@@ -19,21 +46,19 @@ export const useCompliance = (answers, selectedLensIds = []) => {
     let achievedWeight = 0;
     const tasks = [];
 
-    // 2. Cálculo
+    // 2. Cálculo de Conformidade e Geração Automática de Tarefas
     questionsToEvaluate.forEach(q => {
       totalWeight += q.weight;
       const ans = answers[q.id];
 
-      // Se não respondeu ainda, conta como zero (penalidade por omissão no score dinâmico) 
-      // ou ignora se quiser score progressivo. Aqui penalizamos para incentivar resposta.
       if (!ans) return; 
 
       if (ans.value === 1) {
         achievedWeight += q.weight;
       } else {
-        achievedWeight += q.weight * ans.value;
+        achievedWeight += q.weight * (ans.value || 0);
         
-        // Gera Task se houver gap
+        // Se houver um gap identificado, gera a tarefa correspondente
         if (ans.task) {
           tasks.push({
             id: `t_${q.id}`,
@@ -42,22 +67,19 @@ export const useCompliance = (answers, selectedLensIds = []) => {
             category: q.category,
             risk: ans.risk,
             frameworks: q.frameworks,
-            xp: Math.round((1 - ans.value) * q.weight * 10)
+            xp: Math.round((1 - (ans.value || 0)) * q.weight * 10)
           });
         }
       }
     });
 
-    // Proteção contra divisão por zero
     const score = totalWeight > 0 ? Math.round((achievedWeight / totalWeight) * 100) : 0;
     
-    // 3. Nível
+    // 3. Classificação do Nível de Blindagem
     let level = 'Bronze';
     if (score >= 90) level = 'Ouro';
     else if (score >= 70) level = 'Prata';
 
     return { score, level, tasks, totalWeight, achievedWeight };
   }, [answers, selectedLensIds]);
-
-  return calculation;
 };

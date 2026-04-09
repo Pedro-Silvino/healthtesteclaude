@@ -270,5 +270,6 @@ export const generateRiskReport = (leadData, score, level, tasks) => {
     drawFooter(i);
   }
 
-  doc.save(`Relatorio_Blindagem_${leadData.company.replace(/ /g, '_')}.pdf`);
+  const nomeArquivo = (leadData.company || 'Clinica').replace(/ /g, '_');
+  doc.save(`Relatorio_Blindagem_${nomeArquivo}.pdf`);
 };
